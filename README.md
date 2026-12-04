@@ -1,2 +1,84 @@
-# DBAddIn_InfluxDB
-InfluxDB 時系列データベース連携拡張 (DBAddIn_InfluxDB) - Monacaアプリ工房
+﻿<img src="images/Monaca_store.png" align="right" width="130" alt="Monaca Mascot" />
+
+# DBAddIn_InfluxDB - InfluxDB 時系列ロギング連携アドオン
+
+👉 [← DBAddIn 統合本体に戻る](https://github.com/Monaca-App/DBAddIn)  
+👉 [← Monaca アプリ工房（トップ）に戻る](https://github.com/Monaca-App/store)
+
+---
+
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-blue.svg)](https://www.microsoft.com/)
+[![Excel](https://img.shields.io/badge/Excel-2016%20%2F%202019%20%2F%202021%20%2F%20M365-green.svg)](https://www.microsoft.com/excel)
+[![Framework](https://img.shields.io/badge/.NET%20Framework-4.8-purple.svg)](https://dotnet.microsoft.com/)
+[![Architecture](https://img.shields.io/badge/Architecture-DBAddIn%20Addon-orange.svg)]()
+[![Status](https://img.shields.io/badge/Status-Planned%20(Phase%203)-yellow.svg)]()
+
+## 📖 概要
+
+**DBAddIn_InfluxDB** は、Excel データベース連携アドイン **[DBAddIn](https://github.com/Monaca-App/DBAddIn)** 上で動作する **InfluxDB 時系列データベース専用アドオン（`DbAnalysis.InfluxDB.dll`）** です。
+
+環境試験・耐久試験・エージング評価などにおける温度・電圧・電流・振動・消費電力の長時間時系列データを、標準 `.xlsx` ワークシートから HTTP/REST（Line Protocol / Flux）経由で InfluxDB へリアルタイム送信・可視化（Grafana 連携）できます。LAN 瞬断時の Store & Forward 退避キューにより、数日〜数週間に及ぶ連続試験中でも計測データを欠損させずに記録し続けられます。
+
+> [!NOTE]
+> **公開ステータスおよび利用前提**  
+> 本アドオンは現在設計・検討中（Phase 3 予定）の公開予定製品です。  
+> [DBAddIn 本体](https://github.com/Monaca-App/DBAddIn) 上で動作する選択購入型アドオン（対応ライセンスファイル：`DBAddIn_InfluxDB.License`、ライセンス未配置時は 10 分間の期間限定試用モードで動作予定）として提供されます。詳細マニュアルは **[InfluxDB 取扱説明書](./Manual/InfluxDB/InfluxDB取扱説明書.Md)** 、システム設計仕様は **DBAddIn設計仕様書.md** をご参照ください。
+
+---
+
+## ✨ 主な機能・特徴
+
+1. **HTTP/REST（Line Protocol / Flux）による高速時系列書き込み・集計抽出**
+   * 計測器・PLC から取得した測定値を、タイムスタンプ・タグ（機種／ライン／チャネル）・フィールド値付きで InfluxDB へ書き込み、Grafana ダッシュボードでリアルタイム監視できます。
+2. **長時間連続試験を支える Store & Forward 退避キュー**
+   * ネットワーク保守や一時的な接続断が発生しても、ローカル SQLite キューへタイムスタンプ付きで退避し、復旧後に欠損ゼロで自動再送します。
+3. **DPAPI トークン暗号化保護 ＆ 共通コマンド体系**
+   * InfluxDB の API トークンは Windows DPAPI でローカル暗号化管理され、Excel シート（`.xlsx`）へ平文トークンを残しません。
+
+---
+
+## 🔌 対応コマンド一覧（DBAddIn 共通コマンド連携）
+
+| コマンド群 | コマンド名 | InfluxDB における主な動作・用途 |
+| :--- | :--- | :--- |
+| **接続・セッション** | `Db_Open` / `Db_Close` | InfluxDB エンドポイント・Org・Bucket・DPAPI 保護トークン接続 |
+| **時系列データ登録** | `Db_InsertRow` / `Db_Upsert` | Line Protocol 自動生成によるミリ秒精度時系列ポイント登録（退避対応） |
+| **時系列抽出・集計** | `Db_SelectToRange` / `Db_Query` / `Db_Scalar` | Flux / SQL クエリによる区間集計・ダウンサンプリング結果のセル展開 |
+| **退避キュー同期** | `Db_SyncQueue` | LAN 瞬断中にローカル退避された未送信時系列ポイントの一括再送 |
+
+---
+
+## 💻 動作環境・システム要件
+
+| 項目 | システム要件 |
+| :--- | :--- |
+| **OS** | Windows 10 / Windows 11 (64bit / 32bit) |
+| **対応 Excel** | Microsoft Excel 2016 / 2019 / 2021 / Microsoft 365 (デスクトップ版 32bit / 64bit) |
+| **必須本体** | [DBAddIn](https://github.com/Monaca-App/DBAddIn)（または `TermAddIn` シーケンス統合環境） |
+| **通信方式** | HTTP / HTTPS REST API（Line Protocol / Flux・外部ドライバ不要） |
+| **対応ライセンス** | `DBAddIn_InfluxDB.License`（未配置時は 10 分間試用モード予定） |
+
+---
+
+## 🔗 DBAddIn データベース別アドオン・ラインナップ
+
+| フェーズ | アドオン名 | 対象データベース | ページ |
+| :---: | :--- | :--- | :---: |
+| **Phase 1** | **`DBAddIn_SQLite`** | SQLite（WAL モード） | [詳細を見る](https://github.com/Monaca-App/DBAddIn_SQLite) |
+| **Phase 1** | **`DBAddIn_SqlServer`** | SQL Server / Express / LocalDB | [詳細を見る](https://github.com/Monaca-App/DBAddIn_SqlServer) |
+| **Phase 1** | **`DBAddIn_PostgreSQL`** | PostgreSQL（＋ TimescaleDB） | [詳細を見る](https://github.com/Monaca-App/DBAddIn_PostgreSQL) |
+| **Phase 1** | **`DBAddIn_ODBC`** | 汎用 ODBC（Db2 / HANA / 独自 DB） | [詳細を見る](https://github.com/Monaca-App/DBAddIn_ODBC) |
+| **Phase 2** | **`DBAddIn_MySQL`** | MySQL / MariaDB | [詳細を見る](https://github.com/Monaca-App/DBAddIn_MySQL) |
+| **Phase 2** | **`DBAddIn_Oracle`** | Oracle Database（マネージド単体） | [詳細を見る](https://github.com/Monaca-App/DBAddIn_Oracle) |
+| **Phase 2** | **`DBAddIn_Access`** | Microsoft Access（`.accdb` / `.mdb`） | [詳細を見る](https://github.com/Monaca-App/DBAddIn_Access) |
+| **Phase 3** | **`DBAddIn_DuckDB`** | DuckDB（大量波形・Parquet 高速集計） | [詳細を見る](https://github.com/Monaca-App/DBAddIn_DuckDB) |
+| **Phase 3** | **`DBAddIn_InfluxDB`** *(本ページ)* | InfluxDB（時系列ロギング・Grafana 連携） | 本ページ |
+
+---
+
+## 📄 ライセンス & サポート
+
+* **開発元**: [Monaca アプリ工房 (Monaca App Store)](https://github.com/Monaca-App/store)
+* **本体製品ページ**: [DBAddIn - Excel データベース連携・トレーサビリティアドイン](https://github.com/Monaca-App/DBAddIn)
+* **Copyright**: Copyright (C) Monaca App Store 2026 All rights reserved.
+* **お問い合わせ**: ご要望やお問い合わせは GitHub の Issue までお気軽にご連絡ください。

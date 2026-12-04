@@ -1,0 +1,4 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<DbEmulatorConfig>
+  <Channel Name="DB_InfluxDB_Channel" Mode="InfluxToRdbBridge" BindAddress="127.0.0.1" Port="18086" SourceDialect="InfluxDb" TargetDialect="Sqlite" BackendProfileName="Profile_InfluxDB" PresetName="IoT_Telemetry" AccessArch="Auto" />
+</DbEmulatorConfig>
