@@ -1,0 +1,10 @@
+TITLE, "InfluxDB 拡張特化 ネイティブクエリ サンプル (InfluxQL / Flux)"
+; InfluxDB 固有の SHOW MEASUREMENTS および Flux クエリを直接送信
+COMMAND, "INFLUXDB_NATIVE_DIAG"
+,PARAM, "PROFILE_NAME"
+,SEQUENCE, 010, Param_Set, "PROFILE_NAME", "Factory_InfluxDB"
+,SEQUENCE, 020, Db_Open, "$PROFILE_NAME$"
+,SEQUENCE, 030, Db_NativeSql, "influxdb", "SHOW MEASUREMENTS", "Query"
+,SEQUENCE, 040, Db_NativeSql, "influxdb", "from(bucket: ""factory_qc"") |> range(start: -1h) |> limit(n: 50)", "Query"
+,SEQUENCE, 050, Db_Close
+,SEQUENCE, 060, Exit
