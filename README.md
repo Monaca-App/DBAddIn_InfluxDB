@@ -11,7 +11,7 @@
 [![Excel](https://img.shields.io/badge/Excel-2016%20%2F%202019%20%2F%202021%20%2F%20M365-green.svg)](https://www.microsoft.com/excel)
 [![Framework](https://img.shields.io/badge/.NET%20Framework-4.8-purple.svg)](https://dotnet.microsoft.com/)
 [![Architecture](https://img.shields.io/badge/Architecture-DBAddIn%20Addon-orange.svg)]()
-[![Status](https://img.shields.io/badge/Status-Planned%20(Phase%203)-yellow.svg)]()
+[![Status](https://img.shields.io/badge/Status-Active%20(v0.9.7)-brightgreen.svg)]()
 
 ## 📖 概要
 
@@ -21,8 +21,8 @@
 
 > [!NOTE]
 > **公開ステータスおよび利用前提**  
-> 本アドオンは現在設計・検討中（Phase 3 予定）の公開予定製品です。  
-> [DBAddIn 本体](https://github.com/Monaca-App/DBAddIn) 上で動作する選択購入型アドオン（対応ライセンスファイル：`DBAddIn_InfluxDB.License`、ライセンス未配置時は 10 分間の期間限定試用モードで動作予定）として提供されます。詳細マニュアルは **[InfluxDB 取扱説明書](./Manual/InfluxDB/InfluxDB取扱説明書.Md)** 、システム設計仕様は **DBAddIn設計仕様書.md** をご参照ください。
+> 本アドオンは **Active (v0.9.7)** 製品です。  
+> [DBAddIn 本体](https://github.com/Monaca-App/DBAddIn) 上で動作する選択購入型アドオン（対応ライセンスファイル：`DBAddIn_InfluxDB.License`、ライセンス未配置時は 10 分間の期間限定試用モードで動作）として提供されます。詳細マニュアルは **[InfluxDB 取扱説明書](./Manual/InfluxDB/InfluxDB取扱説明書.Md)** 、システム設計仕様は **DBAddIn設計仕様書.md** をご参照ください。
 
 ---
 
@@ -31,7 +31,7 @@
 1. **HTTP/REST（Line Protocol / Flux）による高速時系列書き込み・集計抽出**
    * 計測器・PLC から取得した測定値を、タイムスタンプ・タグ（機種／ライン／チャネル）・フィールド値付きで InfluxDB へ書き込み、Grafana ダッシュボードでリアルタイム監視できます。
 2. **長時間連続試験を支える Store & Forward 退避キュー**
-   * ネットワーク保守や一時的な接続断が発生しても、ローカル SQLite キューへタイムスタンプ付きで退避し、復旧後に欠損ゼロで自動再送します。
+   * ネットワーク保守や一時的な接続断が発生しても、DPAPI 暗号化オフライン退避キュー（`offline_queue.dat`）へタイムスタンプ付きで退避し、復旧後に欠損ゼロで自動再送します。
 3. **DPAPI トークン暗号化保護 ＆ 共通コマンド体系**
    * InfluxDB の API トークンは Windows DPAPI でローカル暗号化管理され、Excel シート（`.xlsx`）へ平文トークンを残しません。
 
@@ -44,6 +44,7 @@
 | **接続・セッション** | `Db_Open` / `Db_Close` | InfluxDB エンドポイント・Org・Bucket・DPAPI 保護トークン接続 |
 | **時系列データ登録** | `Db_InsertRow` / `Db_Upsert` | Line Protocol 自動生成によるミリ秒精度時系列ポイント登録（退避対応） |
 | **時系列抽出・集計** | `Db_SelectToRange` / `Db_Query` / `Db_Scalar` | Flux / SQL クエリによる区間集計・ダウンサンプリング結果のセル展開 |
+| **ネイティブ実行** | `Db_NativeSql` | Flux クエリや Line Protocol・管理 API 等の InfluxDB 固有ネイティブ命令を直接実行 |
 | **退避キュー同期** | `Db_SyncQueue` | LAN 瞬断中にローカル退避された未送信時系列ポイントの一括再送 |
 
 ---
@@ -55,8 +56,8 @@
 | **OS** | Windows 10 / Windows 11 (64bit / 32bit) |
 | **対応 Excel** | Microsoft Excel 2016 / 2019 / 2021 / Microsoft 365 (デスクトップ版 32bit / 64bit) |
 | **必須本体** | [DBAddIn](https://github.com/Monaca-App/DBAddIn)（または `TermAddIn` シーケンス統合環境） |
-| **通信方式** | HTTP / HTTPS REST API（Line Protocol / Flux・外部ドライバ不要） |
-| **対応ライセンス** | `DBAddIn_InfluxDB.License`（未配置時は 10 分間試用モード予定） |
+| **接続インタフェース / 外部 ODBC ドライバ** | **標準接続方式**: Pure C# HTTP/REST（`InfluxDbHttpConnection`：`/health`, `/api/v2/write`, `/api/v2/query` 直結、**外部 ODBC ドライバ不要**）<br>**外部 ODBC ドライバ（任意）**: 接続文字列へ `Driver=` を明示した場合のみ正規 ODBC ドライバ（例：`InfluxDB ODBC Driver`、Excel と同一ビット数）を利用可能<br>**サーバ未接続時**: ローカル起動中の `DbEmulator` がドライバを自動シミュレート |
+| **対応ライセンス** | `DBAddIn_InfluxDB.License`（未配置時は 10 分間試用モード） |
 
 ---
 
