@@ -1,7 +1,13 @@
+; ==============================================================================
+; DB Macro Script: InfluxDB_NativeSql_Sample
+; 生成AI: Antigravity (Gemini 4 Carbon (Medium))
+; ==============================================================================
+
 TITLE, "InfluxDB 拡張特化 ネイティブクエリ サンプル (InfluxQL / Flux)"
 ; InfluxDB 固有の SHOW MEASUREMENTS および Flux クエリを直接送信
 COMMAND, "INFLUXDB_NATIVE_DIAG"
 ,PARAM, PROFILE_NAME, Text, "接続プロファイル名", "Telemetry_InfluxDB_Prod"
+
 ,SEQUENCE, 010, Db_Open, "$PROFILE_NAME$"
 ,SEQUENCE, 020, Db_NativeSql, "influxdb", "SHOW MEASUREMENTS", "Query"
 ,SEQUENCE, 030, Db_NativeSql, "influxdb", "from(bucket: ""factory_qc"") |> range(start: -1h) |> limit(n: 50)", "Query"

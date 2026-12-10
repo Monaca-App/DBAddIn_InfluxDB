@@ -1,7 +1,13 @@
+; ==============================================================================
+; DB Macro Script: DB_InfluxDB
+; 生成AI: Antigravity (Gemini 4 Carbon (Medium))
+; ==============================================================================
+
 COMMAND, "DB_InfluxDB", "RESULT"
-; InfluxDB 譎らｳｻ蛻励ユ繝ｬ繝｡繝医Μ險域ｸｬ繝�繝ｼ繧ｿ騾｣謳ｺ讀懆ｨｼ
-,PARAM, PROFILE, Text, "謗･邯壹�励Ο繝輔ぃ繧､繝ｫ", "Telemetry_InfluxDB_Prod"
-,PARAM, SN, Text, "繧ｷ繝ｪ繧｢繝ｫ逡ｪ蜿ｷ", "SN-20261204-0001"
+; InfluxDB 時系列テレメトリ計測データ連携検証
+,PARAM, PROFILE, Text, "接続プロファイル", "Telemetry_InfluxDB_Prod"
+,PARAM, SN, Text, "シリアル番号", "SN-20261204-0001"
+
 ,SEQUENCE, 010, Db_Open, "$PROFILE$", "default"
 ,SEQUENCE, 020, Db_InsertRow, "qc_inspections", "Sheet1!B5:E5", "Sheet1!B6:E6", "ON"
 ,SEQUENCE, 030, Db_SelectToRange, "from(bucket: ""factory_qc"") |> range(start: -1h) |> limit(n: 20)", "A10"
