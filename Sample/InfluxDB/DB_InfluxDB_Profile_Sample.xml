@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- ====================================================================== -->
+<!-- DBAddIn 接続プロファイル サンプル: InfluxDB (時系列ロギング) (DbAnalysis.InfluxDB) -->
+<!-- 形式: DpapiProfileStore 標準 XML (EncryptedSecret は空文字で配布) -->
+<!-- 利用方法: DB.exe のプロパティ設定画面でパスワードを入力し DPAPI 暗号化保存してください -->
+<!-- ====================================================================== -->
+<DbProfiles>
+  <!-- 1. 書き込み・登録用プロファイル (Read-Only OFF) -->
+  <Profile Name="Telemetry_InfluxDB_Prod" ProviderId="influxdb" HostOrPath="http://influx-01.factory.local" Port="8086" DatabaseName="factory_bucket" UserName="factory_org" EncryptedSecret="" IsReadOnly="false" EnableAuditHash="false" EnableOfflineQueue="true" />
+  <!-- 2. 閲覧専用プロファイル (Read-Only ガード ON: 誤更新・誤削除を物理ブロック) -->
+  <Profile Name="Telemetry_InfluxDB_RO" ProviderId="influxdb" HostOrPath="http://influx-01.factory.local" Port="8086" DatabaseName="factory_bucket" UserName="factory_org" EncryptedSecret="" IsReadOnly="true" EnableAuditHash="false" EnableOfflineQueue="false" />
+</DbProfiles>
